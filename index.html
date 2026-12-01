@@ -70,7 +70,7 @@
     .progress-count {
       font-size: 0.7rem;
       font-weight: 800;
-      color: #22c55e;
+      color: #f87171;
       transition: color 0.2s ease;
     }
 
@@ -87,7 +87,7 @@
       width: 0%;
       background: linear-gradient(90deg, #2563eb, #22c55e);
       border-radius: 20px;
-      transition: width 0.35s ease;
+      transition: width 0.5s ease;
       box-shadow: 0 0 10px rgba(34, 197, 94, 0.35);
     }
 
@@ -249,6 +249,11 @@
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
+    .video-card.watched {
+      border-color: #22c55e;
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.18);
+    }
+
     .video-number {
       position: absolute;
       top: 0.5rem;
@@ -266,6 +271,18 @@
       z-index: 2;
       box-shadow: 0 2px 6px rgba(37, 99, 235, 0.5);
       letter-spacing: 0.3px;
+    }
+
+    .video-card.watched .video-number {
+      background: #22c55e;
+      color: #0a0f1a;
+      font-size: 0;
+    }
+
+    .video-card.watched .video-number::before {
+      content: "✓";
+      font-size: 0.6rem;
+      font-weight: 900;
     }
 
     /* --- CLICKABLE THUMBNAIL LINK --- */
@@ -296,6 +313,9 @@
       display: block;
     }
 
+    /* ============================================================
+       TRANSPARENT PLAY OVERLAY — thumbnail stays fully visible
+       ============================================================ */
     .play-overlay {
       position: absolute;
       inset: 0;
@@ -303,26 +323,64 @@
       align-items: center;
       justify-content: center;
       pointer-events: none;
+      background: transparent;          /* no dimming */
     }
 
     .play-button {
-      width: 40px;
-      height: 40px;
-      background: rgba(220, 38, 38, 0.92);
+      width: 38px;
+      height: 38px;
+      /* very light translucent white circle so thumbnail shows through */
+      background: rgba(255, 255, 255, 0.22);
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
-      transition: transform 0.15s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s ease, background 0.15s ease;
+      backdrop-filter: blur(1px);       /* tiny blur so the triangle pops without hiding thumbnail */
+      -webkit-backdrop-filter: blur(1px);
     }
 
     .play-button::before {
       content: "▶";
-      color: white;
-      font-size: 1rem;
-      margin-left: 3px;
+      color: rgba(255, 255, 255, 0.95);
+      font-size: 0.95rem;
+      margin-left: 2px;
       line-height: 1;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    }
+
+    /* When the video is already watched, fade the play button out */
+    .video-card.watched .play-button {
+      opacity: 0.35;
+    }
+
+    /* Live timer badge on video card */
+    .live-timer {
+      display: none;
+      position: absolute;
+      bottom: 0.5rem;
+      right: 0.5rem;
+      background: rgba(15, 23, 36, 0.92);
+      border: 1px solid #22c55e;
+      color: #86efac;
+      font-size: 0.6rem;
+      font-weight: 800;
+      padding: 0.2rem 0.5rem;
+      border-radius: 20px;
+      z-index: 3;
+      letter-spacing: 0.3px;
+    }
+
+    .live-timer.active {
+      display: block;
+      animation: pulseGlow 1.5s infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 6px rgba(34, 197, 94, 0.4); }
+      50% { box-shadow: 0 0 14px rgba(34, 197, 94, 0.8); }
     }
 
     .video-label {
@@ -381,7 +439,13 @@
       align-self: flex-start;
     }
 
-    /* ===== STEPS (now interactive) ===== */
+    .video-card.watched .like-requirement {
+      background: #0f2a1d;
+      color: #86efac;
+      border-color: #22c55e;
+    }
+
+    /* ===== STEPS ===== */
     .steps-container {
       background: #0d1522;
       border-radius: 0.8rem;
@@ -431,22 +495,10 @@
       font-size: 0.72rem;
       color: #aebdd0;
       line-height: 1.35;
-      cursor: pointer;
       padding: 0.22rem 0.35rem;
       border-radius: 0.4rem;
       transition: background 0.15s ease;
-      -webkit-tap-highlight-color: transparent;
       user-select: none;
-    }
-
-    .step-item:active {
-      background: #162238;
-    }
-
-    @media (hover: hover) {
-      .step-item:hover {
-        background: #142034;
-      }
     }
 
     .step-number {
@@ -487,7 +539,6 @@
       color: #86efac;
     }
 
-    /* Completed step state */
     .step-item.done {
       background: #0f2a1d !important;
       border-left: 2px solid #22c55e;
@@ -497,16 +548,13 @@
     .step-item.done .step-number {
       background: #22c55e;
       color: #0a0f1a;
+      font-size: 0;
     }
 
     .step-item.done .step-number::before {
       content: "✓";
       font-size: 0.6rem;
       font-weight: 900;
-    }
-
-    .step-item.done .step-number {
-      font-size: 0; /* hide the number, show check */
     }
 
     .step-item.done span:last-child {
@@ -711,12 +759,12 @@
       }
 
       .play-button {
-        width: 52px;
-        height: 52px;
+        width: 48px;
+        height: 48px;
       }
 
       .play-button::before {
-        font-size: 1.3rem;
+        font-size: 1.2rem;
       }
 
       .video-label {
@@ -867,12 +915,17 @@
       }
 
       .play-button {
-        width: 34px;
-        height: 34px;
+        width: 32px;
+        height: 32px;
       }
 
       .play-button::before {
-        font-size: 0.85rem;
+        font-size: 0.8rem;
+      }
+
+      .live-timer {
+        font-size: 0.52rem;
+        padding: 0.15rem 0.4rem;
       }
     }
 
@@ -884,7 +937,8 @@
       }
 
       .thumbnail-link:hover .play-button {
-        transform: scale(1.08);
+        transform: scale(1.1);
+        background: rgba(255, 255, 255, 0.32);
       }
     }
 
@@ -902,7 +956,7 @@
     <div class="progress-sticky">
       <div class="progress-top">
         <span class="progress-label">PROGRESS</span>
-        <span class="progress-count" id="progressCount">0 / 5</span>
+        <span class="progress-count" id="progressCount">0%</span>
       </div>
       <div class="progress-track">
         <div class="progress-fill" id="progressFill"></div>
@@ -937,10 +991,11 @@
     <!-- ===== TWO VIDEO CARDS ===== -->
     <div class="video-grid">
       <!-- VIDEO 1 — DEAL DROPS -->
-      <div class="video-card">
+      <div class="video-card" id="card1" data-video="1">
         <div class="video-number">1</div>
         <a
           class="thumbnail-link"
+          id="link1"
           href="https://www.youtube.com/results?search_query=nordvpn+coupon+code"
           target="_blank"
           rel="noopener noreferrer"
@@ -954,19 +1009,21 @@
           >
           <span class="play-overlay"><span class="play-button"></span></span>
         </a>
+        <div class="live-timer" id="timer1">⏱ 2:00</div>
         <div class="video-label">
           <span>▶ Video 1</span>
           <span class="time-badge">⏱ 2 min</span>
         </div>
         <div class="channel-name-badge">📺 Deal Drops</div>
-        <div class="like-requirement">❤️ Like</div>
+        <div class="like-requirement" id="like1">❤️ Like</div>
       </div>
 
       <!-- VIDEO 2 — AI UNBOXED -->
-      <div class="video-card">
+      <div class="video-card" id="card2" data-video="2">
         <div class="video-number">2</div>
         <a
           class="thumbnail-link"
+          id="link2"
           href="https://www.youtube.com/results?search_query=nordvpn+coupon+code"
           target="_blank"
           rel="noopener noreferrer"
@@ -980,41 +1037,34 @@
           >
           <span class="play-overlay"><span class="play-button"></span></span>
         </a>
+        <div class="live-timer" id="timer2">⏱ 2:00</div>
         <div class="video-label">
           <span>▶ Video 2</span>
           <span class="time-badge">⏱ 2 min</span>
         </div>
         <div class="channel-name-badge">📺 AI Unboxed</div>
-        <div class="like-requirement">❤️ Like</div>
+        <div class="like-requirement" id="like2">❤️ Like</div>
       </div>
     </div>
 
-    <!-- ===== INTERACTIVE STEPS ===== -->
+    <!-- ===== STEPS ===== -->
     <div class="steps-container">
       <div class="steps-header">
         <span class="step-icon">📋</span>
-        <h2>How to complete — tap each step when done</h2>
+        <h2>How it works — auto-tracked</h2>
       </div>
       <div class="step-list">
-        <div class="step-item" onclick="toggleStep(this)">
+        <div class="step-item" id="step1">
           <span class="step-number">1</span>
-          <span>Tap either thumbnail → opens YouTube search</span>
+          <span>Click <strong>Video 1</strong> (Deal Drops) → watch 2 min → come back</span>
         </div>
-        <div class="step-item" onclick="toggleStep(this)">
+        <div class="step-item" id="step2">
           <span class="step-number">2</span>
-          <span>Filters → Upload date → <strong>Today</strong></span>
+          <span>Click <strong>Video 2</strong> (AI Unboxed) → watch 2 min → come back</span>
         </div>
-        <div class="step-item" onclick="toggleStep(this)">
+        <div class="step-item highlight-step" id="step3">
           <span class="step-number">3</span>
-          <span>Watch <strong>Deal Drops</strong> for <strong>2 min</strong></span>
-        </div>
-        <div class="step-item" onclick="toggleStep(this)">
-          <span class="step-number">4</span>
-          <span>Watch <strong>AI Unboxed</strong> for <strong>2 min</strong></span>
-        </div>
-        <div class="step-item highlight-step" onclick="toggleStep(this)">
-          <span class="step-number">5</span>
-          <span><strong>👍 Like both videos</strong> — required</span>
+          <span><strong>👍 Like both videos</strong> on YouTube</span>
         </div>
       </div>
     </div>
@@ -1047,7 +1097,7 @@
     <!-- ===== PAYMENT REMINDER ===== -->
     <div class="payment-reminder" id="paymentReminder">
       <span class="check-icon" id="paymentIcon">✅</span>
-      <p id="paymentText"><strong>Done all 5 steps?</strong> Get paid instantly. No waiting.</p>
+      <p id="paymentText"><strong>Watch both videos to reach 100%</strong> — then get paid instantly.</p>
     </div>
 
     <!-- ===== FOOTER ===== -->
@@ -1058,49 +1108,167 @@
 
   <script>
     (function() {
-      const TOTAL_STEPS = 5;
-      const stepItems = document.querySelectorAll('.step-item');
-      const progressFill = document.getElementById('progressFill');
-      const progressCount = document.getElementById('progressCount');
-      const paymentReminder = document.getElementById('paymentReminder');
+      // ============================================================
+      // AUTO PROGRESS TRACKING — 2 VIDEOS = 50% EACH
+      // ============================================================
+      // How it works:
+      //  1. User clicks a thumbnail → opens YouTube in a NEW TAB
+      //  2. A 2-minute (120s) timer starts for that video
+      //  3. Timer keeps running even while the user is on YouTube
+      //  4. When the user returns to this page, any finished timer
+      //     is marked complete → progress updates (+50%)
+      //  5. When both videos are done → 100% + payout unlocked
+      // ============================================================
+
+      const WATCH_SECONDS = 120; // 2 minutes per video
+
+      // state per video: { started: bool, startedAt: ms, done: bool }
+      const state = {
+        1: { started: false, startedAt: 0, done: false },
+        2: { started: false, startedAt: 0, done: false }
+      };
+
+      // DOM refs
+      const fill        = document.getElementById('progressFill');
+      const count       = document.getElementById('progressCount');
+      const card1       = document.getElementById('card1');
+      const card2       = document.getElementById('card2');
+      const step1       = document.getElementById('step1');
+      const step2       = document.getElementById('step2');
+      const step3       = document.getElementById('step3');
+      const timer1      = document.getElementById('timer1');
+      const timer2      = document.getElementById('timer2');
+      const like1       = document.getElementById('like1');
+      const like2       = document.getElementById('like2');
+      const paymentBox  = document.getElementById('paymentReminder');
       const paymentIcon = document.getElementById('paymentIcon');
       const paymentText = document.getElementById('paymentText');
 
-      function updateProgress() {
-        const done = document.querySelectorAll('.step-item.done').length;
-        const percent = (done / TOTAL_STEPS) * 100;
+      const timerIntervals = {};
 
-        progressFill.style.width = percent + '%';
-        progressCount.textContent = done + ' / ' + TOTAL_STEPS;
+      function fmt(sec) {
+        sec = Math.max(0, Math.ceil(sec));
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return m + ':' + String(s).padStart(2, '0');
+      }
 
-        // Change count color based on completion
-        if (done === TOTAL_STEPS) {
-          progressCount.style.color = '#22c55e';
-        } else if (done >= 3) {
-          progressCount.style.color = '#facc15';
-        } else {
-          progressCount.style.color = '#f87171';
-        }
+      function getElapsed(video) {
+        const st = state[video];
+        if (!st.started) return 0;
+        if (st.done) return WATCH_SECONDS;
+        return (Date.now() - st.startedAt) / 1000;
+      }
 
-        // Payment reminder state
-        if (done === TOTAL_STEPS) {
-          paymentReminder.classList.add('complete');
+      // Recompute which videos are considered done
+      function refreshDoneStates() {
+        let changed = false;
+        [1, 2].forEach(v => {
+          const st = state[v];
+          if (st.started && !st.done && getElapsed(v) >= WATCH_SECONDS) {
+            st.done = true;
+            changed = true;
+            // stop this video's timer display
+            if (timerIntervals[v]) {
+              clearInterval(timerIntervals[v]);
+              delete timerIntervals[v];
+            }
+            const tEl = v === 1 ? timer1 : timer2;
+            tEl.classList.remove('active');
+            tEl.textContent = '✅ Done';
+            // update card + step
+            (v === 1 ? card1 : card2).classList.add('watched');
+            (v === 1 ? step1 : step2).classList.add('done');
+            (v === 1 ? like1 : like2).textContent = '❤️ Liked?';
+          }
+        });
+        return changed;
+      }
+
+      function updateProgressUI() {
+        refreshDoneStates();
+        const doneCount = (state[1].done ? 1 : 0) + (state[2].done ? 1 : 0);
+        const percent = doneCount * 50; // 50% per video
+
+        fill.style.width = percent + '%';
+        count.textContent = percent + '%';
+
+        if (percent === 100) {
+          count.style.color = '#22c55e';
+          step3.classList.add('done');
+          paymentBox.classList.add('complete');
           paymentIcon.textContent = '🎉';
-          paymentText.innerHTML = '<strong>All steps complete!</strong> You can now claim your instant payout.';
-        } else {
-          paymentReminder.classList.remove('complete');
+          paymentText.innerHTML = '<strong>100% complete!</strong> All steps done — claim your instant payout now.';
+        } else if (percent === 50) {
+          count.style.color = '#facc15';
+          paymentBox.classList.remove('complete');
           paymentIcon.textContent = '✅';
-          paymentText.innerHTML = '<strong>Done all 5 steps?</strong> Get paid instantly. No waiting.';
+          paymentText.innerHTML = '<strong>50% done!</strong> Watch the second video for 2 min to reach 100%.';
+        } else {
+          count.style.color = '#f87171';
+          paymentBox.classList.remove('complete');
+          paymentIcon.textContent = '✅';
+          paymentText.innerHTML = '<strong>Watch both videos to reach 100%</strong> — then get paid instantly.';
         }
       }
 
-      window.toggleStep = function(el) {
-        el.classList.toggle('done');
-        updateProgress();
-      };
+      // Start the on-screen live countdown for a given video
+      function startLiveTimer(video) {
+        const st = state[video];
+        const tEl = video === 1 ? timer1 : timer2;
 
-      // Initialize
-      updateProgress();
+        tEl.classList.add('active');
+
+        if (timerIntervals[video]) clearInterval(timerIntervals[video]);
+
+        timerIntervals[video] = setInterval(() => {
+          if (st.done) {
+            clearInterval(timerIntervals[video]);
+            delete timerIntervals[video];
+            return;
+          }
+          const remaining = WATCH_SECONDS - getElapsed(video);
+          if (remaining <= 0) {
+            // finished while still on page
+            tEl.textContent = '✅ Done';
+            tEl.classList.remove('active');
+            clearInterval(timerIntervals[video]);
+            delete timerIntervals[video];
+            updateProgressUI();
+          } else {
+            tEl.textContent = '⏱ ' + fmt(remaining);
+          }
+        }, 250);
+      }
+
+      // Hook the thumbnail clicks
+      [1, 2].forEach(v => {
+        const link = document.getElementById('link' + v);
+        link.addEventListener('click', () => {
+          const st = state[v];
+          if (!st.started && !st.done) {
+            st.started = true;
+            st.startedAt = Date.now();
+            startLiveTimer(v);
+          }
+        });
+      });
+
+      // When the user comes back to the tab, recompute progress
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          updateProgressUI();
+        }
+      });
+
+      // Also poll periodically so a running timer flips to "done"
+      // while the page is open (covers edge case where the user waits)
+      setInterval(() => {
+        updateProgressUI();
+      }, 1000);
+
+      // Init
+      updateProgressUI();
     })();
   </script>
 </body>
